@@ -1,0 +1,1781 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home Loan Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #0f2744;
+        --navy-mid: #1a3a5c;
+        --gold: #c9941a;
+        --gold-light: #f0b429;
+        --cream: #faf7f2;
+        --surface: #ffffff;
+        --surface2: #f5f0e8;
+        --border: #e2d9c8;
+        --text: #1a1a2e;
+        --text-mid: #4a5568;
+        --text-muted: #8a95a3;
+        --green: #0d7a4e;
+        --green-bg: #edf7f3;
+        --red: #c0392b;
+        --red-bg: #fdf0ee;
+        --blue-input: #e8f0fc;
+        --shadow: 0 4px 24px rgba(15, 39, 68, 0.1);
+        --shadow-lg: 0 12px 48px rgba(15, 39, 68, 0.15);
+        --radius: 16px;
+        --radius-sm: 8px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        min-height: 100vh;
+        font-size: 14px;
+      }
+
+      /* ── HEADER ─────────────────────────────────────── */
+      .app-header {
+        background: linear-gradient(
+          135deg,
+          var(--navy) 0%,
+          var(--navy-mid) 60%,
+          #0a3060 100%
+        );
+        padding: 36px 48px 28px;
+        position: relative;
+        overflow: hidden;
+      }
+      .app-header::before {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(201, 148, 26, 0.18) 0%,
+          transparent 70%
+        );
+      }
+      .app-header::after {
+        content: "";
+        position: absolute;
+        bottom: -40px;
+        left: 30%;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(201, 148, 26, 0.1) 0%,
+          transparent 70%
+        );
+      }
+      .header-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .header-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 6px;
+      }
+      .header-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--gold), var(--gold-light));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 4px 16px rgba(201, 148, 26, 0.4);
+      }
+      .header-title {
+        font-family: "DM Serif Display", serif;
+        color: #fff;
+        font-size: 28px;
+        letter-spacing: -0.3px;
+      }
+      .header-subtitle {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 13px;
+        margin-left: 64px;
+      }
+
+      /* ── TABS ────────────────────────────────────────── */
+      .tab-bar {
+        background: var(--navy);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 0 48px;
+      }
+      .tab-bar-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        gap: 4px;
+      }
+      .tab-btn {
+        padding: 14px 22px;
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.5);
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      .tab-btn:hover {
+        color: rgba(255, 255, 255, 0.8);
+      }
+      .tab-btn.active {
+        color: var(--gold-light);
+        border-bottom-color: var(--gold-light);
+      }
+      .tab-icon {
+        font-size: 15px;
+      }
+
+      /* ── MAIN LAYOUT ─────────────────────────────────── */
+      .main {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 32px 48px 60px;
+      }
+      .tab-pane {
+        display: none;
+      }
+      .tab-pane.active {
+        display: block;
+        animation: fadeIn 0.25s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ── CARDS ───────────────────────────────────────── */
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .card-header {
+        padding: 18px 24px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .card-header-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+      }
+      .card-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 16px;
+        color: var(--navy);
+      }
+      .card-body {
+        padding: 24px;
+      }
+
+      /* ── INPUTS LAYOUT ───────────────────────────────── */
+      .inputs-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-mid);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+      .field input,
+      .field select {
+        padding: 12px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--navy);
+        background: var(--blue-input);
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        outline: none;
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(201, 148, 26, 0.15);
+      }
+      .field .auto-field {
+        padding: 12px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: "DM Serif Display", serif;
+        font-size: 17px;
+        font-weight: 400;
+        color: var(--navy);
+        background: var(--surface2);
+        position: relative;
+      }
+      .field .auto-badge {
+        font-size: 10px;
+        color: var(--text-muted);
+        font-family: "DM Sans", sans-serif;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-left: 6px;
+      }
+      .field-hint {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* ── KPI CARDS ───────────────────────────────────── */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .kpi-card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        padding: 20px 22px;
+        position: relative;
+        overflow: hidden;
+      }
+      .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+      }
+      .kpi-card.navy::before {
+        background: var(--navy);
+      }
+      .kpi-card.gold::before {
+        background: var(--gold);
+      }
+      .kpi-card.green::before {
+        background: var(--green);
+      }
+      .kpi-card.red::before {
+        background: var(--red);
+      }
+      .kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      .kpi-value {
+        font-family: "DM Serif Display", serif;
+        font-size: 22px;
+        color: var(--navy);
+        line-height: 1.2;
+      }
+      .kpi-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* ── CHARTS GRID ─────────────────────────────────── */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+      .chart-full {
+        grid-column: 1 / -1;
+      }
+      .chart-wrap {
+        position: relative;
+        height: 280px;
+      }
+      .chart-wrap canvas {
+        border-radius: 8px;
+      }
+
+      /* ── TABLE ───────────────────────────────────────── */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      thead th {
+        background: var(--navy);
+        color: #fff;
+        padding: 13px 14px;
+        text-align: right;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      thead th:first-child {
+        text-align: center;
+        border-radius: 0;
+      }
+      tbody tr {
+        border-bottom: 1px solid #f0ebe0;
+        transition: background 0.15s;
+      }
+      tbody tr:hover {
+        background: #fdf8f0;
+      }
+      tbody tr.pp-row {
+        background: #fffbea;
+      }
+      tbody tr.pp-row:hover {
+        background: #fff4c2;
+      }
+      tbody tr.last-row {
+        background: var(--green-bg);
+        font-weight: 600;
+      }
+      tbody td {
+        padding: 11px 14px;
+        text-align: right;
+        color: var(--text);
+      }
+      tbody td:first-child {
+        text-align: center;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .pp-badge {
+        display: inline-block;
+        background: var(--gold);
+        color: #fff;
+        border-radius: 4px;
+        padding: 2px 7px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        margin-left: 4px;
+      }
+      .table-scroll-wrap {
+        max-height: 500px;
+        overflow-y: auto;
+      }
+
+      /* ── PART PAYMENTS TABLE ─────────────────────────── */
+      .pp-input-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .pp-input-table th {
+        background: var(--surface2);
+        padding: 11px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-mid);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid var(--border);
+        text-align: left;
+      }
+      .pp-input-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .pp-input-table input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 6px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        color: var(--navy);
+        background: var(--blue-input);
+        transition: border-color 0.2s;
+      }
+      .pp-input-table input:focus {
+        outline: none;
+        border-color: var(--gold);
+      }
+      .pp-input-table .del-btn {
+        background: none;
+        border: none;
+        color: var(--red);
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: background 0.15s;
+      }
+      .pp-input-table .del-btn:hover {
+        background: var(--red-bg);
+      }
+
+      /* ── BUTTONS ─────────────────────────────────────── */
+      .btn {
+        padding: 11px 22px;
+        border: none;
+        border-radius: 8px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(15, 39, 68, 0.25);
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(15, 39, 68, 0.3);
+      }
+      .btn-gold {
+        background: linear-gradient(135deg, var(--gold), var(--gold-light));
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(201, 148, 26, 0.35);
+      }
+      .btn-gold:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(201, 148, 26, 0.4);
+      }
+      .btn-outline {
+        background: transparent;
+        border: 1.5px solid var(--border);
+        color: var(--text-mid);
+      }
+      .btn-outline:hover {
+        border-color: var(--navy);
+        color: var(--navy);
+      }
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      /* ── SUMMARY SECTION ─────────────────────────────── */
+      .summary-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .metric-box {
+        border-radius: 12px;
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+      }
+      .metric-box.blue {
+        background: #e8f0fc;
+        border-color: #b8cffa;
+      }
+      .metric-box.amber {
+        background: #fff8e6;
+        border-color: #fde68a;
+      }
+      .metric-box.emerald {
+        background: var(--green-bg);
+        border-color: #a7f3d0;
+      }
+      .metric-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-mid);
+        margin-bottom: 4px;
+      }
+      .metric-val {
+        font-family: "DM Serif Display", serif;
+        font-size: 20px;
+        color: var(--navy);
+      }
+
+      /* ── STRATEGY TOGGLE ─────────────────────────────── */
+      .strategy-toggle {
+        display: flex;
+        gap: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1.5px solid var(--border);
+        width: fit-content;
+      }
+      .strategy-opt {
+        padding: 10px 20px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-mid);
+        background: var(--surface);
+        border: none;
+        transition: all 0.2s;
+      }
+      .strategy-opt.active {
+        background: var(--navy);
+        color: #fff;
+      }
+
+      /* ── SCROLLBAR ───────────────────────────────────── */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f0ebe0;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #c5b89a;
+        border-radius: 3px;
+      }
+
+      /* ── DIVIDER / SPACING ───────────────────────────── */
+      .section-gap {
+        margin-top: 24px;
+      }
+      .flex-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .text-muted {
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+
+      /* ── DONUT LEGEND ────────────────────────────────── */
+      .donut-wrap {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+      .donut-canvas-wrap {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        flex-shrink: 0;
+      }
+      .donut-legend {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+      .legend-label {
+        font-size: 12px;
+        color: var(--text-mid);
+        font-weight: 500;
+      }
+      .legend-value {
+        font-family: "DM Serif Display", serif;
+        font-size: 15px;
+        color: var(--navy);
+      }
+      .legend-pct {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* ── INFO BAR ────────────────────────────────────── */
+      .info-bar {
+        background: linear-gradient(135deg, #e8f0fc, #f0f8ff);
+        border: 1px solid #b8cffa;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: var(--navy);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .info-bar b {
+        font-weight: 700;
+      }
+
+      /* ── RESPONSIVE ──────────────────────────────────── */
+      @media (max-width: 900px) {
+        .main {
+          padding: 20px 16px;
+        }
+        .app-header {
+          padding: 24px 16px 18px;
+        }
+        .tab-bar {
+          padding: 0 16px;
+        }
+        .inputs-grid {
+          grid-template-columns: 1fr;
+        }
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+        .chart-full {
+          grid-column: 1;
+        }
+        .summary-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="header-icon">🏠</div>
+          <h1 class="header-title">Home Loan Calculator</h1>
+        </div>
+        <div class="header-subtitle">
+          Full amortization • Prepayment strategies • Live charts • Indian Rupee
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-bar-inner">
+        <button class="tab-btn active" onclick="switchTab('inputs')">
+          <span class="tab-icon">⚙️</span> Inputs
+        </button>
+        <button class="tab-btn" onclick="switchTab('partpayments')">
+          <span class="tab-icon">💰</span> Part Payments
+        </button>
+        <button class="tab-btn" onclick="switchTab('amortization')">
+          <span class="tab-icon">📋</span> Amortization
+        </button>
+        <button class="tab-btn" onclick="switchTab('dashboard')">
+          <span class="tab-icon">📊</span> Dashboard
+        </button>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- ══ TAB 1: INPUTS ══════════════════════════════════════════ -->
+      <div class="tab-pane active" id="tab-inputs">
+        <div class="inputs-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-icon">🏦</div>
+              <span class="card-title">Loan Parameters</span>
+            </div>
+            <div class="card-body">
+              <div class="field-group">
+                <div class="field">
+                  <label>Property Price (₹)</label>
+                  <input
+                    type="number"
+                    id="propertyPrice"
+                    value="7500000"
+                    oninput="recalcAll()"
+                  />
+                </div>
+                <div class="field">
+                  <label>Down Payment (₹)</label>
+                  <input
+                    type="number"
+                    id="downPayment"
+                    value="1500000"
+                    oninput="recalcAll()"
+                  />
+                </div>
+                <div class="field">
+                  <label
+                    >Loan Amount (₹) <span class="auto-badge">AUTO</span></label
+                  >
+                  <div class="auto-field" id="loanAmountDisplay">
+                    ₹60,00,000
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Annual Interest Rate (%)</label>
+                  <input
+                    type="number"
+                    id="interestRate"
+                    value="8.5"
+                    step="0.05"
+                    oninput="recalcAll()"
+                  />
+                </div>
+                <div class="field">
+                  <label>Loan Tenure (Years)</label>
+                  <input
+                    type="number"
+                    id="tenureYears"
+                    value="20"
+                    min="1"
+                    max="30"
+                    oninput="recalcAll()"
+                  />
+                </div>
+                <div class="field">
+                  <label
+                    >Loan Tenure (Months)
+                    <span class="auto-badge">AUTO</span></label
+                  >
+                  <div class="auto-field" id="tenureMonthsDisplay">240</div>
+                </div>
+                <div class="field">
+                  <label
+                    >EMI (₹) <span class="auto-badge">PMT FORMULA</span></label
+                  >
+                  <div
+                    class="auto-field"
+                    id="emiDisplay"
+                    style="color: var(--navy); font-size: 20px"
+                  >
+                    ₹52,000
+                  </div>
+                </div>
+                <div class="field">
+                  <label>EMI Start Date</label>
+                  <input
+                    type="date"
+                    id="startDate"
+                    value="2025-04-01"
+                    oninput="recalcAll()"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 24px">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-icon">🎯</div>
+                <span class="card-title">Prepayment Strategy</span>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label>Strategy</label>
+                  <div class="strategy-toggle">
+                    <button
+                      class="strategy-opt"
+                      id="opt-emi"
+                      onclick="setStrategy('Reduce EMI')"
+                    >
+                      Reduce EMI
+                    </button>
+                    <button
+                      class="strategy-opt active"
+                      id="opt-tenure"
+                      onclick="setStrategy('Reduce Tenure')"
+                    >
+                      Reduce Tenure
+                    </button>
+                  </div>
+                  <div class="field-hint" id="strategy-hint">
+                    EMI stays the same; each prepayment shortens your loan
+                    tenure.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-icon">📌</div>
+                <span class="card-title">Quick Summary</span>
+              </div>
+              <div class="card-body">
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <div class="metric-box blue">
+                    <div class="metric-label">Total Interest Payable</div>
+                    <div class="metric-val" id="qs-interest">—</div>
+                  </div>
+                  <div class="metric-box amber">
+                    <div class="metric-label">
+                      Total Payment (Principal + Interest)
+                    </div>
+                    <div class="metric-val" id="qs-total">—</div>
+                  </div>
+                  <div class="metric-box emerald">
+                    <div class="metric-label">
+                      Interest Saved via Prepayments
+                    </div>
+                    <div class="metric-val" id="qs-saved">—</div>
+                  </div>
+                  <div
+                    class="metric-box"
+                    style="background: #f5f0ff; border-color: #c4b5fd"
+                  >
+                    <div class="metric-label">Loan Closure</div>
+                    <div
+                      class="metric-val"
+                      id="qs-closure"
+                      style="font-size: 15px"
+                    >
+                      —
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TAB 2: PART PAYMENTS ══════════════════════════════════ -->
+      <div class="tab-pane" id="tab-partpayments">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon">💰</div>
+            <span class="card-title">Part Payments</span>
+            <div style="margin-left: auto">
+              <button class="btn btn-gold" onclick="addPPRow()">
+                + Add Payment
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="info-bar">
+              ℹ️ Enter your prepayment details below. The
+              <b>Month Number</b> must match the amortization row. Changes
+              update all sheets automatically.
+            </div>
+            <div class="table-wrap">
+              <table class="pp-input-table" id="ppTable">
+                <thead>
+                  <tr>
+                    <th style="width: 130px">Month Number</th>
+                    <th style="width: 170px">Date</th>
+                    <th style="width: 210px">Part Payment Amount (₹)</th>
+                    <th>Notes</th>
+                    <th style="width: 50px"></th>
+                  </tr>
+                </thead>
+                <tbody id="ppBody"></tbody>
+              </table>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="recalcAll()">
+                🔄 Recalculate All
+              </button>
+              <button class="btn btn-outline" onclick="clearPP()">
+                🗑 Clear All Payments
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TAB 3: AMORTIZATION ═══════════════════════════════════ -->
+      <div class="tab-pane" id="tab-amortization">
+        <div class="flex-between" style="margin-bottom: 16px">
+          <div>
+            <div
+              style="
+                font-family: &quot;DM Serif Display&quot;, serif;
+                font-size: 22px;
+                color: var(--navy);
+              "
+            >
+              Amortization Schedule
+            </div>
+            <div class="text-muted" id="amort-subtitle">
+              Full loan repayment breakdown
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px">
+            <button class="btn btn-outline" onclick="exportCSV()">
+              ⬇ Export CSV
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-scroll-wrap">
+            <table id="amortTable">
+              <thead>
+                <tr>
+                  <th style="text-align: center">Month</th>
+                  <th style="text-align: left; padding-left: 16px">
+                    Payment Date
+                  </th>
+                  <th>Opening Balance</th>
+                  <th>EMI</th>
+                  <th>Interest</th>
+                  <th>Principal</th>
+                  <th>Part Payment</th>
+                  <th>Total Principal Paid</th>
+                  <th>Closing Balance</th>
+                  <th>Remaining Tenure</th>
+                </tr>
+              </thead>
+              <tbody id="amortBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TAB 4: DASHBOARD ═══════════════════════════════════════ -->
+      <div class="tab-pane" id="tab-dashboard">
+        <!-- KPIs -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Charts Row 1 -->
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-icon">🥧</div>
+              <span class="card-title">Principal vs Interest Breakdown</span>
+            </div>
+            <div class="card-body">
+              <div class="donut-wrap">
+                <div class="donut-canvas-wrap">
+                  <canvas id="donutChart"></canvas>
+                </div>
+                <div class="donut-legend" id="donutLegend"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-header-icon">📊</div>
+              <span class="card-title">Interest Saved via Prepayments</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-wrap"><canvas id="savedChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="card section-gap">
+          <div class="card-header">
+            <div class="card-header-icon">📉</div>
+            <span class="card-title">Loan Balance Over Time</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height: 300px">
+              <canvas id="balanceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Year-wise breakdown -->
+        <div class="card section-gap">
+          <div class="card-header">
+            <div class="card-header-icon">📅</div>
+            <span class="card-title">Year-wise Interest vs Principal</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap" style="height: 300px">
+              <canvas id="yearChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ══ STATE ══════════════════════════════════════════════════════════
+      let strategy = "Reduce Tenure";
+      let schedule = [];
+      let chartInstances = {};
+      let ppRows = [
+        {
+          month: 12,
+          date: "2026-04-01",
+          amount: 200000,
+          note: "Annual bonus prepayment",
+        },
+        {
+          month: 24,
+          date: "2027-04-01",
+          amount: 300000,
+          note: "Tax refund prepayment",
+        },
+        {
+          month: 36,
+          date: "2028-04-01",
+          amount: 500000,
+          note: "Savings prepayment",
+        },
+      ];
+
+      // ══ HELPERS ═══════════════════════════════════════════════════════
+      const fmtINR = (v) => "₹" + Math.round(v).toLocaleString("en-IN");
+      const fmtDate = (d) => {
+        if (!d) return "";
+        const dt = d instanceof Date ? d : new Date(d);
+        return dt.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      };
+      const addMonths = (date, n) => {
+        const d = new Date(date);
+        d.setMonth(d.getMonth() + n);
+        return d;
+      };
+      const eoMonth = (date) => {
+        const d = new Date(date);
+        return new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      };
+
+      // ══ TABS ═══════════════════════════════════════════════════════════
+      function switchTab(tab) {
+        document
+          .querySelectorAll(".tab-pane")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("tab-" + tab).classList.add("active");
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          if (b.getAttribute("onclick").includes(tab))
+            b.classList.add("active");
+        });
+        if (tab === "dashboard") renderCharts();
+        if (tab === "amortization") renderAmortTable();
+      }
+
+      // ══ STRATEGY ══════════════════════════════════════════════════════
+      function setStrategy(s) {
+        strategy = s;
+        document
+          .getElementById("opt-emi")
+          .classList.toggle("active", s === "Reduce EMI");
+        document
+          .getElementById("opt-tenure")
+          .classList.toggle("active", s === "Reduce Tenure");
+        document.getElementById("strategy-hint").textContent =
+          s === "Reduce EMI"
+            ? "Each prepayment recalculates a lower EMI; tenure stays the same."
+            : "EMI stays the same; each prepayment shortens your loan tenure.";
+        recalcAll();
+      }
+
+      // ══ CORE CALCULATOR ════════════════════════════════════════════════
+      function calcEMI(principal, annualRate, months) {
+        const r = annualRate / 12 / 100;
+        if (r === 0) return principal / months;
+        return (
+          (principal * r * Math.pow(1 + r, months)) /
+          (Math.pow(1 + r, months) - 1)
+        );
+      }
+
+      function buildPPMap() {
+        const map = {};
+        ppRows.forEach((r) => {
+          if (r.month && r.amount > 0) {
+            map[r.month] = (map[r.month] || 0) + r.amount;
+          }
+        });
+        return map;
+      }
+
+      function buildSchedule() {
+        const principal =
+          parseFloat(document.getElementById("propertyPrice").value || 0) -
+          parseFloat(document.getElementById("downPayment").value || 0);
+        const annualRate = parseFloat(
+          document.getElementById("interestRate").value || 0,
+        );
+        const tenureMonths =
+          parseInt(document.getElementById("tenureYears").value || 0) * 12;
+        const startDate = document.getElementById("startDate").value;
+
+        if (!principal || !annualRate || !tenureMonths || !startDate) return [];
+
+        const r = annualRate / 12 / 100;
+        const ppMap = buildPPMap();
+        let balance = principal;
+        let emi = calcEMI(principal, annualRate, tenureMonths);
+        let totalPrincipalPaid = 0;
+        let currentDate = eoMonth(new Date(startDate));
+
+        const rows = [];
+        const MAX = 360;
+
+        for (let month = 1; month <= MAX; month++) {
+          if (balance <= 0.5) break;
+
+          const opening = balance;
+          const interest = opening * r;
+          let principal_comp = Math.min(emi - interest, opening);
+          if (principal_comp < 0) principal_comp = 0;
+
+          const partPay = Math.min(ppMap[month] || 0, opening - principal_comp);
+          totalPrincipalPaid += principal_comp + partPay;
+
+          const closing = Math.max(0, opening - principal_comp - partPay);
+          const remainingMonths =
+            closing <= 0.5
+              ? 0
+              : r > 0
+                ? Math.ceil(
+                    Math.log(emi / (emi - closing * r)) / Math.log(1 + r),
+                  )
+                : Math.ceil(closing / emi);
+
+          rows.push({
+            month,
+            date: new Date(currentDate),
+            opening,
+            emi,
+            interest,
+            principal: principal_comp,
+            partPay,
+            totalPrincipalPaid,
+            closing,
+            remainingMonths,
+          });
+
+          balance = closing;
+          currentDate = eoMonth(addMonths(currentDate, 1));
+
+          // After prepayment: recalc
+          if (partPay > 0 && balance > 0.5) {
+            const mLeft = tenureMonths - month;
+            if (strategy === "Reduce EMI" && mLeft > 0) {
+              emi = calcEMI(balance, annualRate, mLeft);
+            }
+            // Reduce Tenure: keep emi same, tenure shortens naturally
+          }
+        }
+
+        return rows;
+      }
+
+      function recalcAll() {
+        const price = parseFloat(
+          document.getElementById("propertyPrice").value || 0,
+        );
+        const down = parseFloat(
+          document.getElementById("downPayment").value || 0,
+        );
+        const rate = parseFloat(
+          document.getElementById("interestRate").value || 0,
+        );
+        const years = parseInt(
+          document.getElementById("tenureYears").value || 0,
+        );
+        const loan = Math.max(0, price - down);
+        const months = years * 12;
+
+        document.getElementById("loanAmountDisplay").textContent = fmtINR(loan);
+        document.getElementById("tenureMonthsDisplay").textContent = months;
+
+        const emi =
+          loan > 0 && rate > 0 && months > 0 ? calcEMI(loan, rate, months) : 0;
+        document.getElementById("emiDisplay").textContent = fmtINR(emi);
+
+        schedule = buildSchedule();
+
+        // Quick summary
+        const nopp = buildScheduleNoPP(loan, rate, months);
+        const totalInterest = schedule.reduce((s, r) => s + r.interest, 0);
+        const totalInterestNoPP = nopp.reduce((s, r) => s + r.interest, 0);
+        const totalPP = schedule.reduce((s, r) => s + r.partPay, 0);
+        const saved = Math.max(0, totalInterestNoPP - totalInterest);
+        const totalPayment = loan + totalInterest + totalPP;
+        const lastRow = schedule[schedule.length - 1];
+
+        document.getElementById("qs-interest").textContent =
+          fmtINR(totalInterest);
+        document.getElementById("qs-total").textContent = fmtINR(totalPayment);
+        document.getElementById("qs-saved").textContent = fmtINR(saved);
+        document.getElementById("qs-closure").textContent = lastRow
+          ? fmtDate(lastRow.date)
+          : "—";
+
+        renderAmortTable();
+        renderKPIs(
+          loan,
+          emi,
+          totalInterest,
+          totalPayment,
+          totalPP,
+          saved,
+          lastRow,
+        );
+        if (
+          document.getElementById("tab-dashboard").classList.contains("active")
+        )
+          renderCharts();
+      }
+
+      function buildScheduleNoPP(principal, annualRate, tenureMonths) {
+        if (!principal || !annualRate || !tenureMonths) return [];
+        const r = annualRate / 12 / 100;
+        const emi = calcEMI(principal, annualRate, tenureMonths);
+        let balance = principal;
+        const rows = [];
+        for (let i = 0; i < tenureMonths && balance > 0.5; i++) {
+          const interest = balance * r;
+          const princ = Math.min(emi - interest, balance);
+          balance = Math.max(0, balance - princ);
+          rows.push({ interest });
+        }
+        return rows;
+      }
+
+      // ══ AMORTIZATION TABLE ════════════════════════════════════════════
+      function renderAmortTable() {
+        const tbody = document.getElementById("amortBody");
+        if (!schedule.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted)">Enter loan details to generate schedule.</td></tr>';
+          return;
+        }
+        document.getElementById("amort-subtitle").textContent =
+          `${schedule.length} months • Closes ${fmtDate(schedule[schedule.length - 1].date)}`;
+
+        tbody.innerHTML = schedule
+          .map((row, i) => {
+            const hasPP = row.partPay > 0;
+            const isLast = i === schedule.length - 1;
+            const cls = isLast ? "last-row" : hasPP ? "pp-row" : "";
+            return `<tr class="${cls}">
+      <td>${row.month}${hasPP ? '<span class="pp-badge">PP</span>' : ""}</td>
+      <td style="text-align:left;padding-left:16px">${fmtDate(row.date)}</td>
+      <td>${fmtINR(row.opening)}</td>
+      <td>${fmtINR(row.emi)}</td>
+      <td style="color:var(--red)">${fmtINR(row.interest)}</td>
+      <td style="color:var(--green)">${fmtINR(row.principal)}</td>
+      <td style="color:var(--gold); font-weight:${hasPP ? "700" : "400"}">${hasPP ? fmtINR(row.partPay) : "—"}</td>
+      <td>${fmtINR(row.totalPrincipalPaid)}</td>
+      <td style="font-weight:600">${fmtINR(row.closing)}</td>
+      <td>${row.remainingMonths} mo</td>
+    </tr>`;
+          })
+          .join("");
+      }
+
+      // ══ KPIs ══════════════════════════════════════════════════════════
+      function renderKPIs(
+        loan,
+        emi,
+        totalInterest,
+        totalPayment,
+        totalPP,
+        saved,
+        lastRow,
+      ) {
+        const kpis = [
+          {
+            label: "Total Loan Amount",
+            val: fmtINR(loan),
+            sub: "Principal",
+            color: "navy",
+          },
+          {
+            label: "Monthly EMI",
+            val: fmtINR(emi),
+            sub: "Fixed installment",
+            color: "gold",
+          },
+          {
+            label: "Total Interest",
+            val: fmtINR(totalInterest),
+            sub: "Cost of borrowing",
+            color: "red",
+          },
+          {
+            label: "Total Payment",
+            val: fmtINR(totalPayment),
+            sub: "Principal + Interest + Prepayments",
+            color: "navy",
+          },
+          {
+            label: "Total Prepayments",
+            val: fmtINR(totalPP),
+            sub: "Lump sum payments made",
+            color: "gold",
+          },
+          {
+            label: "Interest Saved",
+            val: fmtINR(saved),
+            sub: "Via prepayments",
+            color: "green",
+          },
+          {
+            label: "Loan Months",
+            val: schedule.length + " months",
+            sub: "Actual tenure",
+            color: "navy",
+          },
+          {
+            label: "Loan Closure",
+            val: lastRow ? fmtDate(lastRow.date) : "—",
+            sub: "Expected closing date",
+            color: "green",
+          },
+        ];
+        document.getElementById("kpiGrid").innerHTML = kpis
+          .map(
+            (k) =>
+              `<div class="kpi-card ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`,
+          )
+          .join("");
+      }
+
+      // ══ CHARTS ════════════════════════════════════════════════════════
+      const CHART_COLORS = {
+        navy: "#0f2744",
+        navyLight: "#1a3a5c",
+        gold: "#c9941a",
+        goldLight: "#f0b429",
+        green: "#0d7a4e",
+        greenLight: "#10b981",
+        red: "#c0392b",
+        redLight: "#ef4444",
+        blue: "#2563eb",
+        blueLight: "#60a5fa",
+        purple: "#7c3aed",
+      };
+
+      function destroyChart(id) {
+        if (chartInstances[id]) {
+          chartInstances[id].destroy();
+          delete chartInstances[id];
+        }
+      }
+
+      function renderCharts() {
+        if (!schedule.length) return;
+        const loan =
+          parseFloat(document.getElementById("propertyPrice").value || 0) -
+          parseFloat(document.getElementById("downPayment").value || 0);
+        const totalInterest = schedule.reduce((s, r) => s + r.interest, 0);
+        const totalPP = schedule.reduce((s, r) => s + r.partPay, 0);
+        const annualRate = parseFloat(
+          document.getElementById("interestRate").value || 0,
+        );
+        const months0 =
+          parseInt(document.getElementById("tenureYears").value || 0) * 12;
+        const noPP = buildScheduleNoPP(loan, annualRate, months0);
+        const totalInterestNoPP = noPP.reduce((s, r) => s + r.interest, 0);
+        const saved = Math.max(0, totalInterestNoPP - totalInterest);
+
+        // ── Donut ──────────────────────────────────────────────────────
+        destroyChart("donut");
+        const donutCtx = document.getElementById("donutChart").getContext("2d");
+        chartInstances["donut"] = new Chart(donutCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["Principal", "Interest", "Prepayments"],
+            datasets: [
+              {
+                data: [loan, totalInterest, totalPP],
+                backgroundColor: [
+                  CHART_COLORS.navy,
+                  CHART_COLORS.red,
+                  CHART_COLORS.gold,
+                ],
+                borderWidth: 3,
+                borderColor: "#fff",
+                hoverOffset: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.label}: ${fmtINR(ctx.raw)}`,
+                },
+              },
+            },
+          },
+        });
+        const total = loan + totalInterest + totalPP;
+        document.getElementById("donutLegend").innerHTML = [
+          { label: "Principal", val: loan, color: CHART_COLORS.navy },
+          {
+            label: "Total Interest",
+            val: totalInterest,
+            color: CHART_COLORS.red,
+          },
+          { label: "Prepayments", val: totalPP, color: CHART_COLORS.gold },
+        ]
+          .map(
+            (d) => `<div class="legend-item">
+    <div class="legend-dot" style="background:${d.color}"></div>
+    <div>
+      <div class="legend-label">${d.label}</div>
+      <div class="legend-value">${fmtINR(d.val)}</div>
+      <div class="legend-pct">${total > 0 ? ((d.val / total) * 100).toFixed(1) : 0}%</div>
+    </div>
+  </div>`,
+          )
+          .join("");
+
+        // ── Saved Chart ────────────────────────────────────────────────
+        destroyChart("saved");
+        const savedCtx = document.getElementById("savedChart").getContext("2d");
+        chartInstances["saved"] = new Chart(savedCtx, {
+          type: "bar",
+          data: {
+            labels: [
+              "Without Prepayments",
+              "With Prepayments",
+              "Interest Saved",
+            ],
+            datasets: [
+              {
+                data: [totalInterestNoPP, totalInterest, saved],
+                backgroundColor: [
+                  CHART_COLORS.red,
+                  CHART_COLORS.navy,
+                  CHART_COLORS.green,
+                ],
+                borderRadius: 8,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (ctx) => ` ${fmtINR(ctx.raw)}` } },
+            },
+            scales: {
+              y: {
+                ticks: {
+                  callback: (v) => "₹" + (v / 100000).toFixed(0) + "L",
+                  font: { size: 11 },
+                },
+                grid: { color: "#f0ebe0" },
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            },
+          },
+        });
+
+        // ── Balance Over Time ──────────────────────────────────────────
+        destroyChart("balance");
+        const step = Math.max(1, Math.floor(schedule.length / 60));
+        const balancePoints = schedule.filter(
+          (_, i) => i % step === 0 || i === schedule.length - 1,
+        );
+        const balCtx = document.getElementById("balanceChart").getContext("2d");
+
+        const gradBal = balCtx.createLinearGradient(0, 0, 0, 300);
+        gradBal.addColorStop(0, "rgba(15,39,68,0.25)");
+        gradBal.addColorStop(1, "rgba(15,39,68,0.01)");
+        const gradInt = balCtx.createLinearGradient(0, 0, 0, 300);
+        gradInt.addColorStop(0, "rgba(192,57,43,0.20)");
+        gradInt.addColorStop(1, "rgba(192,57,43,0.01)");
+
+        chartInstances["balance"] = new Chart(balCtx, {
+          type: "line",
+          data: {
+            labels: balancePoints.map((r) => "M" + r.month),
+            datasets: [
+              {
+                label: "Loan Balance",
+                data: balancePoints.map((r) => r.closing),
+                borderColor: CHART_COLORS.navy,
+                backgroundColor: gradBal,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                borderWidth: 2.5,
+              },
+              {
+                label: "Cumulative Interest",
+                data: (() => {
+                  let ci = 0;
+                  const map = {};
+                  schedule.forEach((r) => {
+                    ci += r.interest;
+                    map[r.month] = ci;
+                  });
+                  return balancePoints.map((r) => map[r.month]);
+                })(),
+                borderColor: CHART_COLORS.red,
+                backgroundColor: gradInt,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                borderWidth: 2.5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: "index" },
+            plugins: {
+              legend: {
+                position: "top",
+                labels: { usePointStyle: true, font: { size: 12 } },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${fmtINR(ctx.raw)}`,
+                },
+              },
+            },
+            scales: {
+              y: {
+                ticks: {
+                  callback: (v) => "₹" + (v / 100000).toFixed(0) + "L",
+                  font: { size: 11 },
+                },
+                grid: { color: "#f0ebe0" },
+              },
+              x: {
+                grid: { display: false },
+                ticks: { maxTicksLimit: 12, font: { size: 11 } },
+              },
+            },
+          },
+        });
+
+        // ── Year-wise Stacked Bar ──────────────────────────────────────
+        destroyChart("year");
+        const yearMap = {};
+        schedule.forEach((r) => {
+          const yr = Math.ceil(r.month / 12);
+          if (!yearMap[yr]) yearMap[yr] = { interest: 0, principal: 0, pp: 0 };
+          yearMap[yr].interest += r.interest;
+          yearMap[yr].principal += r.principal;
+          yearMap[yr].pp += r.partPay;
+        });
+        const years = Object.keys(yearMap)
+          .map(Number)
+          .sort((a, b) => a - b);
+        const yrCtx = document.getElementById("yearChart").getContext("2d");
+        chartInstances["year"] = new Chart(yrCtx, {
+          type: "bar",
+          data: {
+            labels: years.map((y) => "Yr " + y),
+            datasets: [
+              {
+                label: "Principal",
+                data: years.map((y) => yearMap[y].principal),
+                backgroundColor: CHART_COLORS.navy,
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+              {
+                label: "Interest",
+                data: years.map((y) => yearMap[y].interest),
+                backgroundColor: CHART_COLORS.red,
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+              {
+                label: "Prepayment",
+                data: years.map((y) => yearMap[y].pp),
+                backgroundColor: CHART_COLORS.gold,
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "top",
+                labels: { usePointStyle: true, font: { size: 12 } },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${fmtINR(ctx.raw)}`,
+                },
+              },
+            },
+            scales: {
+              x: {
+                stacked: true,
+                grid: { display: false },
+                ticks: { font: { size: 11 } },
+              },
+              y: {
+                stacked: true,
+                ticks: {
+                  callback: (v) => "₹" + (v / 100000).toFixed(0) + "L",
+                  font: { size: 11 },
+                },
+                grid: { color: "#f0ebe0" },
+              },
+            },
+          },
+        });
+      }
+
+      // ══ PART PAYMENTS UI ══════════════════════════════════════════════
+      function renderPPTable() {
+        const tbody = document.getElementById("ppBody");
+        tbody.innerHTML = ppRows
+          .map(
+            (row, i) => `
+    <tr>
+      <td><input type="number" value="${row.month || ""}" placeholder="e.g. 12"
+          onchange="ppRows[${i}].month=parseInt(this.value)||0; recalcAll()"></td>
+      <td><input type="date" value="${row.date || ""}"
+          onchange="ppRows[${i}].date=this.value; recalcAll()"></td>
+      <td><input type="number" value="${row.amount || ""}" placeholder="e.g. 200000"
+          onchange="ppRows[${i}].amount=parseFloat(this.value)||0; recalcAll()"></td>
+      <td><input type="text" value="${row.note || ""}" placeholder="Notes (optional)"
+          onchange="ppRows[${i}].note=this.value"></td>
+      <td><button class="del-btn" onclick="deletePPRow(${i})">✕</button></td>
+    </tr>`,
+          )
+          .join("");
+      }
+
+      function addPPRow() {
+        ppRows.push({ month: "", date: "", amount: 0, note: "" });
+        renderPPTable();
+      }
+      function deletePPRow(i) {
+        ppRows.splice(i, 1);
+        renderPPTable();
+        recalcAll();
+      }
+      function clearPP() {
+        if (!confirm("Clear all part payments?")) return;
+        ppRows = [];
+        renderPPTable();
+        recalcAll();
+      }
+
+      // ══ CSV EXPORT ════════════════════════════════════════════════════
+      function exportCSV() {
+        if (!schedule.length) return;
+        const hdr = [
+          "Month",
+          "Date",
+          "Opening Balance",
+          "EMI",
+          "Interest",
+          "Principal",
+          "Part Payment",
+          "Total Principal Paid",
+          "Closing Balance",
+          "Remaining Tenure",
+        ];
+        const rows = schedule.map((r) => [
+          r.month,
+          fmtDate(r.date),
+          r.opening.toFixed(2),
+          r.emi.toFixed(2),
+          r.interest.toFixed(2),
+          r.principal.toFixed(2),
+          r.partPay.toFixed(2),
+          r.totalPrincipalPaid.toFixed(2),
+          r.closing.toFixed(2),
+          r.remainingMonths,
+        ]);
+        const csv = [hdr, ...rows].map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "amortization_schedule.csv";
+        a.click();
+      }
+
+      // ══ INIT ══════════════════════════════════════════════════════════
+      renderPPTable();
+      recalcAll();
+    </script>
+  </body>
+</html>
